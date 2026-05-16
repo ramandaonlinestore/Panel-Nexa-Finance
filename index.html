@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Kontrol Ramanda Online Store By: Tota</title>
+    
+    <!-- Tailwind CSS v3 Play CDN - Teruji Stabil di Semua Peramban -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- FontAwesome Pro Icons Core -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts Premium Poppins & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Poppins:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+
+    <!-- Chart.js Engine untuk Representasi Histogram Finansial Klien -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        // Konfigurasi Kustomisasi Engine Tailwind v3 untuk Mode Gelap
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Pengaturan Sistem Variabel Tema Premium Elegan & High Contrast */
+        :root {
+            --bg-gradient-start: #f8fafc;
+            --bg-gradient-end: #e2e8f0;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #cbd5e1;
+            --shadow-color: rgba(15, 23, 42, 0.04);
+            --accent-blue: #2563eb;
+        }
+
+        html.dark {
+            --bg-gradient-start: #020617;
+            --bg-gradient-end: #0b1329;
+            --card-bg: #111c44;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #1e293b;
+            --shadow-color: rgba(0, 0, 0, 0.4);
+            --accent-blue: #3b82f6;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--bg-gradient-start), var(--bg-gradient-end));
+            color: var(--text-main);
+            transition: background 0.4s ease, color 0.3s ease;
+            min-height: 100vh;
+        }
+
+        .admin-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 10px 25px -5px var(--shadow-color);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .admin-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 35px -10px var(--shadow-color);
+        }
+
+        /* Fluid Animation System */
+        @keyframes scaleIn {
+            from { transform: scale(0.97); opacity: 0; filter: blur(3px); }
+            to { transform: scale(1); opacity: 1; filter: blur(0); }
+        }
+        @keyframes slideUp {
+            from { transform: translateY(25px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        @keyframes marqueeFlash {
+            0%, 100% { background-color: rgba(220, 38, 38, 0.2); }
+            50% { background-color: rgba(220, 38, 38, 0.4); }
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.4); }
+            50% { box-shadow: 0 0 12px 3px rgba(59, 130, 246, 0.15); }
+        }
+
+        .animate-scale-in { animation: scaleIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+        .animate-slide-up { animation: slideUp 0.4s cubic-bezier(0.25, 1, 0.5, 1) forwards; }
+        .flash-alert-active { animation: marqueeFlash 1s infinite; }
+        .pulse-glow { animation: pulseGlow 2s infinite; }
+
+        .btn-interactive {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+        .btn-interactive:hover {
+            transform: translateY(-1.5px);
+            filter: brightness(1.08);
+        }
+        .btn-interactive:active { transform: translateY(0.5px) scale(0.99); }
+
+        .overlay-blur {
+            background-color: rgba(2, 6, 23, 0.55);
+            backdrop-filter: blur(6px);
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        input, select, textarea {
+            background-color: var(--card-bg);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            transition: all 0.2s ease;
+        }
+    </style>
+</head>
+<body class="p-3 sm:p-6 min-h-screen flex items-center justify-center">
+<!-- Batas Akhir Segmen 1 -->
+    <!-- Segmen 2: Top Bar Backup Flash Alert, UI Header Kontrol, & Grid 5 Parameter Makro Statistik -->
+    
+    <!-- TOP BAR FLASH OVERLAY BANNER (VISUAL ALERT UTAMA KETIKA DATA MASUK) -->
+    <div id="top-flash-banner-alert" class="hidden fixed top-0 inset-x-0 z-50 text-white font-black text-xs px-4 py-3 text-center tracking-wide shadow-md flex items-center justify-center gap-2 transition-all duration-300">
+        <div class="w-2 h-2 rounded-full bg-white animate-ping"></div>
+        <span id="top-flash-alert-text">PERINGATAN: TERDETEKSI AKTIVITAS ANTREAN MASUK BARU PADA SERVER!</span>
+        <button onclick="document.getElementById('top-flash-banner-alert').classList.add('hidden')" class="ml-3 bg-black/30 hover:bg-black/50 px-2 py-0.5 rounded text-[10px] cursor-pointer">Tutup</button>
+    </div>
+
+    <div class="w-full max-w-6xl space-y-6 animate-slide-up">
+        
+        <!-- Header Utama Panel Kontrol Premium & Ultra Responsif -->
+        <header class="admin-card rounded-3xl p-5 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-4 w-full md:w-auto">
+                <div class="w-12 h-12 bg-gradient-to-tr from-blue-700 to-blue-500 rounded-2xl flex items-center justify-center text-white text-xl shadow-lg shadow-blue-500/20 flex-shrink-0 pulse-glow">
+                    <i class="fas fa-sliders-h"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-black tracking-tight bg-gradient-to-r from-slate-900 to-slate-700 dark:from-white dark:to-slate-300 bg-clip-text text-transparent">Panel Kontrol Ramanda Online Store By: Tota</h1>
+                    <p class="text-[11px] text-slate-500 dark:text-gray-400 font-bold uppercase tracking-wider">Sistem Verifikasi Otomatis &amp; Manajemen Keuangan Klien</p>
+                </div>
+            </div>
+            <div class="flex items-center justify-between md:justify-end gap-3 w-full md:w-auto border-t md:border-t-0 border-slate-200 dark:border-slate-700 pt-3 md:pt-0">
+                <button onclick="window.toggleAdminTheme()" class="w-10 h-10 rounded-xl admin-card flex items-center justify-center text-yellow-500 dark:text-blue-400 cursor-pointer text-sm btn-interactive">
+                    <i id="admin-theme-icon" class="fas fa-sun"></i>
+                </button>
+                <div class="h-6 w-[1px] bg-slate-300 dark:bg-slate-700 hidden md:block mx-1"></div>
+                <span class="text-xs bg-red-500/10 text-red-600 dark:text-red-400 px-3.5 py-2 rounded-xl font-black flex items-center gap-2">
+                    <i class="fas fa-user-shield text-[10px]"></i> Super Admin Root
+                </span>
+            </div>
+        </header>
+
+        <!-- Grid 5 Kolom Parameter Kontrol Makro Statistik -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            <!-- Parameter 1: Total Pengguna Terverifikasi -->
+            <div class="admin-card rounded-2xl p-4 flex items-center justify-between">
+                <div>
+                    <p class="text-[10px] text-slate-400 font-black uppercase tracking-widest">Klien Terdaftar</p>
+                    <h3 id="stat-total-users" class="text-2xl font-black mt-0.5 tracking-tight">0</h3>
+                </div>
+                <div class="w-11 h-11 bg-blue-500/10 text-blue-600 dark:text-blue-400 rounded-xl flex items-center justify-center text-base flex-shrink-0">
+                    <i class="fas fa-users"></i>
+                </div>
+            </div>
+
+            <!-- Parameter 2: Antrean Permintaan Kode OTP Masuk -->
+            <div id="target-anchor-otp" class="admin-card rounded-2xl p-4 flex items-center justify-between">
+                <div>
+                    <p class="text-[10px] text-slate-400 font-black uppercase tracking-widest">Antrean OTP Baru</p>
+                    <h3 id="stat-pending-verify" class="text-2xl font-black mt-0.5 tracking-tight text-amber-500">0</h3>
+                </div>
+                <div class="w-11 h-11 bg-amber-500/10 text-amber-500 rounded-xl flex items-center justify-center text-base flex-shrink-0">
+                    <i class="fas fa-user-lock"></i>
+                </div>
+            </div>
+
+            <!-- Parameter 3: Klien Berlangganan Premium Aktif -->
+            <div class="admin-card rounded-2xl p-4 flex items-center justify-between">
+                <div>
+                    <p class="text-[10px] text-slate-400 font-black uppercase tracking-widest">Sesi Premium Aktif</p>
+                    <h3 id="stat-premium-users" class="text-2xl font-black mt-0.5 tracking-tight text-green-500">0</h3>
+                </div>
+                <div class="w-11 h-11 bg-green-500/10 text-green-500 rounded-xl flex items-center justify-center text-base flex-shrink-0">
+                    <i class="fas fa-crown"></i>
+                </div>
+            </div>
+
+            <!-- Parameter 4: Antrean Unggah Bukti Transaksi -->
+            <div id="target-anchor-receipt" class="admin-card rounded-2xl p-4 flex items-center justify-between">
+                <div>
+                    <p class="text-[10px] text-slate-400 font-black uppercase tracking-widest">Antrean Resi Premium</p>
+                    <h3 id="stat-pending-receipts" class="text-2xl font-black mt-0.5 tracking-tight text-purple-500">0</h3>
+                </div>
+                <div class="w-11 h-11 bg-purple-500/10 text-purple-600 dark:text-purple-400 rounded-xl flex items-center justify-center text-base flex-shrink-0">
+                    <i class="fas fa-receipt"></i>
+                </div>
+            </div>
+
+            <!-- Parameter 5: Total Laporan Pengaduan CS Masuk -->
+            <div id="target-anchor-ticket" class="admin-card rounded-2xl p-4 flex items-center justify-between">
+                <div>
+                    <p class="text-[10px] text-slate-400 font-black uppercase tracking-widest">Aduan Masalah CS</p>
+                    <h3 id="stat-total-tickets" class="text-2xl font-black mt-0.5 tracking-tight text-red-500">0</h3>
+                </div>
+                <div class="w-11 h-11 bg-red-500/10 text-red-500 rounded-xl flex items-center justify-center text-base flex-shrink-0">
+                    <i class="fas fa-headset"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- Workspace Utama Kontrol Admin -->
+        <main class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+<!-- Batas Akhir Segmen 2 -->
+            <!-- Segmen 3: Penataan Workspace Grid, Tabel Master Klien, Log Resi, Blok Pengaduan CS, & Modals Overlays -->
+            
+            <!-- PILAR KOLOM KIRI: Ruang Live Pemantauan Antrean Registrasi Masuk (Minta Verifikasi OTP) -->
+            <div class="lg:col-span-1 space-y-6">
+                <div class="admin-card rounded-3xl p-5 flex flex-col h-[580px]">
+                    <div class="flex justify-between items-center mb-4 border-b border-slate-200 dark:border-slate-700 pb-3 flex-shrink-0">
+                        <div class="flex items-center gap-2">
+                            <i class="fas fa-hourglass-start text-amber-500 text-xs animate-spin"></i>
+                            <h2 class="font-black text-xs uppercase tracking-wider text-slate-800 dark:text-white">Permintaan OTP Masuk</h2>
+                        </div>
+                        <span id="badge-verify-count" class="bg-amber-500 text-white text-[9px] font-black px-2.5 py-0.5 rounded-full shadow-sm">0</span>
+                    </div>
+                    
+                    <!-- Container Aliran Live Kartu Pendaftar OTP Baru -->
+                    <div id="verification-queue-list" class="flex-1 overflow-y-auto space-y-3.5 pr-1 text-xs text-slate-500 dark:text-slate-400 no-scrollbar">
+                        <div class="flex flex-col items-center justify-center space-y-2 opacity-60 h-full">
+                            <i class="fas fa-folder-open text-2xl text-gray-300"></i>
+                            <p class="text-[11px] font-semibold">Tidak ada antrean tertunda.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PILAR KOLOM TENGAH & KANAN: Database Utama Klien, Log Resi Transfer, & Pusat Pengaduan Tiket CS -->
+            <div class="lg:col-span-2 space-y-6">
+                
+                <!-- BLOK 1: DATABASE UTAMA KLIEN AKTIF & MESIN PENCARI MULTI-INPUT -->
+                <div class="admin-card rounded-3xl p-5 flex flex-col h-[320px]">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4 border-b border-slate-200 dark:border-slate-700 pb-3.5 flex-shrink-0">
+                        <div class="flex items-center gap-2">
+                            <i class="fas fa-database text-blue-600 text-xs"></i>
+                            <h2 class="font-black text-xs uppercase tracking-wider text-slate-800 dark:text-white">Database Utama Klien</h2>
+                        </div>
+                        <div class="relative w-full sm:w-64">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-gray-400 text-xs">
+                                <i class="fas fa-search"></i>
+                            </span>
+                            <input type="text" id="admin-search-input" placeholder="Cari ID, Nama, atau WhatsApp..." class="w-full pl-8.5 pr-3 py-1.5 rounded-xl text-[11px] font-semibold shadow-inner border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-white">
+                        </div>
+                    </div>
+
+                    <!-- Area Scroll Tabel Database Manajemen Klien Aktif -->
+                    <div class="flex-1 overflow-x-auto overflow-y-auto no-scrollbar">
+                        <table class="w-full text-left border-collapse text-[11px]">
+                            <thead>
+                                <tr class="border-b border-slate-200 dark:border-slate-700 opacity-80 font-bold bg-gray-50 dark:bg-slate-800/50 text-slate-800 dark:text-white">
+                                    <th class="p-2.5">ID Unik</th>
+                                    <th class="p-2.5">Nama Pengguna</th>
+                                    <th class="p-2.5">No. WhatsApp</th>
+                                    <th class="p-2.5">Masa Aktif Akun</th>
+                                    <th class="p-2.5 text-center">Aksi Mutlak</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-users-table-body" class="text-slate-800 dark:text-slate-200">
+                                <tr>
+                                    <td colspan="5" class="p-8 text-center text-gray-400 font-medium italic">Menghubungkan ke server basis data klien...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- BLOK INTERMEDIASI RESTORASI: GRAFIK KANVAS HISTOGRAM FINANSIAL MAKRO KLIEN -->
+                <div class="admin-card rounded-3xl p-5 flex flex-col h-[220px]">
+                    <div class="flex justify-between items-center mb-2 border-b border-slate-200 dark:border-slate-700 pb-2 flex-shrink-0">
+                        <div class="flex items-center gap-2">
+                            <i class="fas fa-chart-bar text-purple-600 text-xs"></i>
+                            <h2 class="font-black text-xs uppercase tracking-wider text-slate-800 dark:text-white">Grafik Monitoring Aktivitas Sistem Finansial Klien</h2>
+                        </div>
+                    </div>
+                    <div class="flex-1 relative w-full h-full min-h-0">
+                        <canvas id="adminGlobalMetricsChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- BLOK 2: SUSUNAN LAYOUT SPLIT DUA KOLOM BAWAH (RESI PREMIUM & TIKET CS) -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    
+                    <!-- SUB-BLOK A: LOG MASUK BUKTI RESI TRANSFER GALERI KLIEN -->
+                    <div class="admin-card rounded-3xl p-5 flex flex-col h-[236px]">
+                        <div class="flex justify-between items-center mb-3 border-b border-slate-200 dark:border-slate-700 pb-2 flex-shrink-0">
+                            <div class="flex items-center gap-2">
+                                <i class="fas fa-receipt text-purple-600 text-xs"></i>
+                                <h2 class="font-black text-xs uppercase tracking-wider text-slate-800 dark:text-white">Antrean Resi Premium</h2>
+                            </div>
+                            <span id="badge-receipts-count" class="bg-purple-600 text-white text-[9px] font-black px-2.5 py-0.5 rounded-full shadow-sm">0</span>
+                        </div>
+                        <div id="premium-receipts-list" class="flex-1 overflow-y-auto space-y-2.5 pr-1 text-[11px] text-slate-500 dark:text-slate-400 no-scrollbar">
+                            <div class="flex flex-col items-center justify-center space-y-1.5 opacity-60 h-full py-2">
+                                <i class="fas fa-images text-xl text-gray-300"></i>
+                                <p class="text-[10px] font-semibold">Tidak ada resi baru.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SUB-BLOK B: PUSAT MENU ADUAN & LAPORAN TIKET MASALAH CS DARI KLIEN -->
+                    <div class="admin-card rounded-3xl p-5 flex flex-col h-[236px]">
+                        <div class="flex justify-between items-center mb-3 border-b border-slate-200 dark:border-slate-700 pb-2 flex-shrink-0">
+                            <div class="flex items-center gap-2">
+                                <i class="fas fa-headset text-red-500 text-xs"></i>
+                                <h2 class="font-black text-xs uppercase tracking-wider text-slate-800 dark:text-white">Menu Pengaduan Klien</h2>
+                            </div>
+                            <span id="badge-tickets-count" class="bg-red-500 text-white text-[9px] font-black px-2.5 py-0.5 rounded-full shadow-sm">0</span>
+                        </div>
+                        <div id="admin-tickets-queue-list" class="flex-1 overflow-y-auto space-y-2.5 pr-1 text-[11px] text-slate-500 dark:text-slate-400 no-scrollbar">
+                            <div class="flex flex-col items-center justify-center space-y-1.5 opacity-60 h-full py-2">
+                                <i class="fas fa-comment-slash text-xl text-gray-300"></i>
+                                <p class="text-[10px] font-semibold">Tidak ada laporan masuk dari klien.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- ================= JENDELA POP-UP ADMIN MODALS (OVERLAYS) ================= -->
+
+    <!-- Pop-up 1: Editor Pengubah Paket Hari Lisensi Klien -->
+    <div id="modal-admin-billing" class="hidden fixed inset-0 z-50 overlay-blur flex items-center justify-center p-4">
+        <div class="admin-card w-full max-w-xs rounded-3xl p-6 relative animate-scale-in border border-slate-200 dark:border-slate-700">
+            <button onclick="window.closeAdminModal('modal-admin-billing')" class="absolute top-4 right-4 text-gray-400 hover:text-red-500 cursor-pointer transition-colors">
+                <i class="fas fa-times-circle text-xl"></i>
+            </button>
+            <div class="text-center mb-4">
+                <div class="w-11 h-11 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-2xl flex items-center justify-center mx-auto mb-2 text-base shadow-inner">
+                    <i class="fas fa-edit"></i>
+                </div>
+                <h3 class="font-black text-sm tracking-tight text-slate-800 dark:text-white">Atur Paket Premium</h3>
+                <p id="billing-modal-user-info" class="text-[10px] text-slate-500 dark:text-slate-400 font-bold font-mono mt-0.5">ID Klien: ------</p>
+            </div>
+            <div class="space-y-4">
+                <div class="space-y-1.5">
+                    <label class="text-[10px] font-bold uppercase tracking-wider opacity-75 text-slate-600 dark:text-slate-400">Tambah Durasi Aktif (Hari)</label>
+                    <input type="number" id="input-extend-days" value="30" class="w-full p-2 rounded-xl text-center text-sm font-black border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-white">
+                </div>
+                <button onclick="window.saveAdminBillingExtension()" class="btn-interactive w-full bg-blue-600 text-white py-2.5 rounded-xl font-bold text-xs shadow-md cursor-pointer">
+                    <i class="fas fa-check-circle mr-1"></i> Terapkan Pembaruan Paket
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pop-up 2: Lightbox Image Viewer Bukti Foto Berkas Transfer -->
+    <div id="modal-image-viewer" class="hidden fixed inset-0 z-50 overlay-blur flex items-center justify-center p-4">
+        <div class="admin-card w-full max-w-sm rounded-3xl p-4 relative animate-scale-in border border-slate-200 dark:border-slate-700">
+            <button onclick="window.closeAdminModal('modal-image-viewer')" class="absolute top-3 right-3 z-10 w-7 h-7 bg-black/60 rounded-full text-white hover:text-red-400 cursor-pointer flex items-center justify-center shadow-md">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="text-center mb-2">
+                <h4 id="viewer-user-name" class="font-black text-xs text-slate-800 dark:text-white">Bukti Transfer Klien</h4>
+                <p id="viewer-transfer-meta" class="text-[9px] text-slate-500 dark:text-slate-400 font-bold mt-0.5">Jumlah: Rp 0</p>
+            </div>
+            <div class="w-full bg-gray-100 dark:bg-slate-900 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 p-1.5 h-80 flex items-center justify-center">
+                <img id="viewer-target-img" src="" class="w-full h-full object-contain rounded-xl">
+            </div>
+        </div>
+    </div>
+
+    <!-- Pop-up 3: Alert Notifikasi Kustom Sistem Kontrol Admin -->
+    <div id="admin-alert" class="hidden fixed inset-0 z-50 overlay-blur flex items-center justify-center p-4">
+        <div class="admin-card w-full max-w-xs rounded-2xl p-5 relative text-center animate-scale-in border border-slate-200 dark:border-slate-700">
+            <p id="admin-alert-text" class="text-xs font-bold mb-4 text-slate-600 dark:text-slate-400 leading-relaxed"></p>
+            <button onclick="window.closeAdminModal('admin-alert')" class="bg-blue-600 text-white px-6 py-2 rounded-xl text-[11px] font-bold shadow-md btn-interactive cursor-pointer">Selesai</button>
+        </div>
+    </div>
+<!-- Batas Atas Awal Segmen 4 Masuk Di Bawah Sini -->
+<!-- Segmen 4: Firebase Core Engine, Inisialisasi Grafik Chart, & Global Window Object Binding -->
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+
+<script>
+    // Konfigurasi Database Hulu Firebase (Wajib Selaras 100% dengan Aplikasi Klien)
+    const firebaseConfig = {
+        apiKey: "AIzaSyCoIlb9rczlcNBMEWql1iWW_wyJOPVqeVM",
+        authDomain: "nexa-finance-4f917.firebaseapp.com",
+        databaseURL: "https://nexa-finance-4f917-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "nexa-finance-4f917",
+        storageBucket: "nexa-finance-4f917.firebasestorage.app",
+        messagingSenderId: "626640874096",
+        appId: "1:626640874096:web:f4155cf7845837796722b5"
+    };
+
+    // Mengunci Koneksi Server Global (Metode Aman Protokol File Lokal & Hosting)
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    // Cache Memori Internal Sistem Kontrol Admin
+    let activeSelectedUidForBilling = null;
+    let localCacheUserArray = [];
+    let processedOtpKeys = new Set();
+    let processedReceiptKeys = new Set();
+    let processedTicketKeys = new Set();
+    let notificationReminderInterval = null;
+    let adminGlobalChartInstance = null;
+
+    // ================= AUDIO & VISUAL ALERT OVERLAY GENERATOR (100% BEBAS CRASH) =================
+
+    window.playEmergencyAlarmBeepSound = function() {
+        try {
+            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') return;
+            
+            const osc1 = audioCtx.createOscillator();
+            const gain1 = audioCtx.createGain();
+            osc1.type = 'sine';
+            osc1.frequency.setValueAtTime(880, audioCtx.currentTime); // Nada A5 Nyaring
+            gain1.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            osc1.connect(gain1);
+            gain1.connect(audioCtx.destination);
+            osc1.start();
+            osc1.stop(audioCtx.currentTime + 0.15);
+
+            setTimeout(() => {
+                const osc2 = audioCtx.createOscillator();
+                const gain2 = audioCtx.createGain();
+                osc2.type = 'sine';
+                osc2.frequency.setValueAtTime(1200, audioCtx.currentTime); // Melengking Tinggi
+                gain2.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                osc2.connect(gain2);
+                gain2.connect(audioCtx.destination);
+                osc2.start();
+                osc2.stop(audioCtx.currentTime + 0.2);
+            }, 180);
+        } catch (e) {
+            console.log("Audio terhambat interaksi browser.");
+        }
+    };
+
+    window.showTopFlashAlertBannerOverlay = function(messageText, themeColorClass = "bg-red-600") {
+        const banner = document.getElementById('top-flash-banner-alert');
+        const textSpan = document.getElementById('top-flash-alert-text');
+        if (banner && textSpan) {
+            textSpan.innerText = messageText;
+            banner.className = `fixed top-0 inset-x-0 z-50 text-white font-black text-xs px-4 py-3 text-center tracking-wide shadow-md flex items-center justify-center gap-2 transition-all duration-300 ${themeColorClass} flash-alert-active`;
+            banner.classList.remove('hidden');
+        }
+        window.playEmergencyAlarmBeepSound();
+    };
+
+    // ================= GLOBAL WINDOW OBJECT BINDING (ANTI-ISOLASI BLOCK) =================
+
+    window.toggleAdminTheme = function() {
+        const html = document.documentElement;
+        const icon = document.getElementById('admin-theme-icon');
+        if (html.classList.contains('dark')) {
+            html.classList.remove('dark');
+            localStorage.setItem('nexa_admin_theme', 'light');
+            if(icon) icon.className = "fas fa-sun";
+        } else {
+            html.classList.add('dark');
+            localStorage.setItem('nexa_admin_theme', 'dark');
+            if(icon) icon.className = "fas fa-moon";
+        }
+    };
+
+    window.openAdminModal = function(id, uid = null) {
+        if (uid) {
+            activeSelectedUidForBilling = uid;
+            document.getElementById('billing-modal-user-info').innerText = `ID Klien: ${uid}`;
+        }
+        document.getElementById(id).classList.remove('hidden');
+    };
+
+    window.closeAdminModal = function(id) {
+        document.getElementById(id).classList.add('hidden');
+    };
+
+    window.showAdminAlert = function(msg) {
+        document.getElementById('admin-alert-text').innerText = msg;
+        document.getElementById('admin-alert').classList.remove('hidden');
+    };
+
+    function formatRibuan(num) {
+        return num ? num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".") : "0";
+    }
+
+    // ================= SINKRONISASI MANAJEMEN DATABASE UTAMA KLIEN =================
+
+    window.filterDatabaseTable = function(keyword) {
+        const cleanKeyword = (keyword || '').trim().toLowerCase();
+        if (!cleanKeyword) {
+            renderActiveUsersTable(localCacheUserArray);
+            return;
+        }
+        const filtered = localCacheUserArray.filter(u => {
+            return (u.uid || '').toLowerCase().includes(cleanKeyword) || 
+                   (u.name || '').toLowerCase().includes(cleanKeyword) || 
+                   (u.whatsapp || '').toLowerCase().includes(cleanKeyword);
+        });
+        renderActiveUsersTable(filtered);
+    };
+
+    function renderActiveUsersTable(dataArray) {
+        const tableBody = document.getElementById('admin-users-table-body');
+        if(!tableBody) return;
+        tableBody.innerHTML = '';
+
+        if (dataArray.length === 0) {
+            tableBody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-gray-400 font-medium italic">Data klien tidak ditemukan.</td></tr>`;
+            return;
+        }
+
+        tableBody.innerHTML = dataArray.map(user => {
+            let badgeHtml = '';
+            if (user.daysLeft <= 0) {
+                badgeHtml = `<span class="bg-red-100 text-red-600 dark:bg-red-950/40 dark:text-red-400 px-2 py-0.5 rounded-md font-bold text-[10px]">Expired</span>`;
+            } else if (user.isPremium) {
+                badgeHtml = `<span class="bg-green-100 text-green-600 dark:bg-green-950/40 dark:text-green-400 px-2 py-0.5 rounded-md font-bold text-[10px]">Premium (${user.daysLeft}H)</span>`;
+            } else {
+                badgeHtml = `<span class="bg-blue-100 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400 px-2 py-0.5 rounded-md font-bold text-[10px]">Trial (${user.daysLeft}H)</span>`;
+            }
+
+            return `
+                <tr class="border-b border-slate-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-800/20 transition-colors">
+                    <td class="p-2 font-mono font-black text-blue-600 dark:text-blue-400 select-all">${user.uid}</td>
+                    <td class="p-2 font-bold text-slate-800 dark:text-white">${user.name}</td>
+                    <td class="p-2 font-semibold text-slate-500 dark:text-slate-400">${user.whatsapp}</td>
+                    <td class="p-2">${badgeHtml}</td>
+                    <td class="p-2 flex items-center justify-center gap-1.5">
+                        <button onclick="window.openAdminModal('modal-admin-billing', '${user.uid}')" class="bg-blue-600 text-white px-2 py-1 rounded-lg font-bold text-[10px] cursor-pointer btn-interactive"> Paket </button>
+                        <button onclick="window.deleteClientAccount('${user.uid}', '${user.name}')" class="bg-red-600 text-white px-2 py-1 rounded-lg font-bold text-[10px] cursor-pointer btn-interactive"> Hapus </button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    // ================= INTEGRASI GRAFIK MONITORING AKTIVITAS CHART.JS =================
+
+    function updateAdminGlobalVisualChart(total, premium, pendingOtp, pendingReceipt, pendingTickets) {
+        const ctx = document.getElementById('adminGlobalMetricsChart');
+        if (!ctx) return;
+
+        if (adminGlobalChartInstance) {
+            adminGlobalChartInstance.data.datasets[0].data = [total, premium, pendingOtp, pendingReceipt, pendingTickets];
+            adminGlobalChartInstance.update();
+            return;
+        }
+
+        adminGlobalChartInstance = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Total Klien', 'Premium', 'Antrean OTP', 'Antrean Resi', 'Aduan CS'],
+                datasets: [{
+                    label: 'Skala Volume Objek Server',
+                    data: [total, premium, pendingOtp, pendingReceipt, pendingTickets],
+                    backgroundColor: ['#2563eb', '#22c55e', '#f59e0b', '#a855f7', '#ef4444'],
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { 
+                    y: { beginAtZero: true, grid: { color: 'rgba(148, 163, 184, 0.1)' } }, 
+                    x: { grid: { display: false } } 
+                }
+            }
+        });
+    }
+
+    // ================= EKSEKUSI PENANGANAN AKSI OPERASIONAL FLUID =================
+
+    window.generateAndSendLuxuryOtpMessage = async function(uid, whatsappNum, name) {
+        const newOtpCode = Math.floor(100000 + Math.random() * 900000).toString();
+        const otpExpiryTime = new Date(Date.now() + 600000); 
+
+        try {
+            await db.ref(`users/${uid}`).update({
+                otpCode: newOtpCode,
+                otpExpires: otpExpiryTime.toISOString(),
+                isVerified: true 
+            });
+
+            await db.ref(`verification_requests/${uid}`).remove();
+
+            const luxuryTextMessage = 
+                `*PENGAMANAN AKUN NEXA FINANCE*\n` +
+                `──────────────────────────\n` +
+                `Halo, *${name || 'Klien'}*\n\n` +
+                `Berikut adalah kode OTP verifikasi identitas resmi Anda untuk mengakses masuk platform *Nexa Finance & Ramanda Store*:\n\n` +
+                `🔐 *KODE VERIFIKASI ANDA :*\n` +
+                `*»» ${newOtpCode} ««*\n\n` +
+                `──────────────────────────\n` +
+                `⚠️ *PERINGATAN KEAMANAN*:\n` +
+                `• Kode di atas berlaku terbatas selama *10 Menit*.\n` +
+                `• Admin tidak pernah meminta data rahasia akun atau kode OTP Anda.\n\n` +
+                `_Terima kasih._`;
+
+            window.open(`https://wa.me/${whatsappNum}?text=${encodeURIComponent(luxuryTextMessage)}`, '_blank');
+            window.showAdminAlert(`Sukses! OTP [ ${newOtpCode} ] diinjeksi ke server.`);
+        } catch (error) {
+            window.showAdminAlert("Gagal memproses kode OTP: " + error.message);
+        }
+    };
+
+    window.launchReceiptLightboxViewer = function(name, amount, base64Image) {
+        document.getElementById('viewer-user-name').innerText = `Bukti Transfer: ${name}`;
+        document.getElementById('viewer-transfer-meta').innerText = `Nominal Pembayaran: Rp ${formatRibuan(amount)}`;
+        document.getElementById('viewer-target-img').src = base64Image || "";
+        window.openAdminModal('modal-image-viewer');
+    };
+
+    window.approvePremiumSubscription = async function(receiptKey, uid, daysRequested) {
+        try {
+            const userSnapshot = await db.ref(`users/${uid}`).once('value');
+            const now = new Date();
+            let baseDate = now;
+
+            if (userSnapshot.exists() && userSnapshot.val().subscriptionEnd) {
+                const currentExpiry = new Date(userSnapshot.val().subscriptionEnd);
+                if (currentExpiry > now) baseDate = currentExpiry;
+            }
+            
+            baseDate.setDate(baseDate.getDate() + parseInt(daysRequested));
+            await db.ref(`users/${uid}`).update({ subscriptionEnd: baseDate.toISOString() });
+            await db.ref(`payment_receipts/${receiptKey}`).remove();
+            window.showAdminAlert(`Sukses memvalidasi pembayaran premium ID Klien ${uid}.`);
+        } catch (error) {
+            window.showAdminAlert("Gagal menyetujui paket: " + error.message);
+        }
+    };
+
+    window.declinePremiumSubscription = async function(receiptKey) {
+        if (confirm("Buang berkas bukti transfer ini?")) {
+            await db.ref(`payment_receipts/${receiptKey}`).remove();
+        }
+    };
+
+    window.saveAdminBillingExtension = async function() {
+        const inputDays = document.getElementById('input-extend-days').value;
+        const daysToAdd = parseInt(inputDays) || 0;
+
+        try {
+            const snapshot = await db.ref(`users/${activeSelectedUidForBilling}`).once('value');
+            const now = new Date();
+            let baseDate = now;
+
+            if (snapshot.exists() && snapshot.val().subscriptionEnd) {
+                const currentExpiry = new Date(snapshot.val().subscriptionEnd);
+                if (currentExpiry > now) baseDate = currentExpiry;
+            }
+            
+            baseDate.setDate(baseDate.getDate() + daysToAdd);
+            await db.ref(`users/${activeSelectedUidForBilling}`).update({ subscriptionEnd: baseDate.toISOString() });
+            window.showAdminAlert(`Berhasil mengubah paket premium Klien ID: ${activeSelectedUidForBilling}.`);
+            window.closeAdminModal('modal-admin-billing');
+        } catch (error) {
+            window.showAdminAlert("Gagal menyimpan data: " + error.message);
+        }
+    };
+
+    window.deleteClientAccount = async function(uid, name) {
+        if (confirm(`Hapus akun "${name}" secara permanen dari server?`)) {
+            await db.ref(`users/${uid}`).remove();
+            await db.ref(`verification_requests/${uid}`).remove();
+            await db.ref(`admin_tickets/${uid}`).remove();
+        }
+    };
+
+    window.rejectClientVerification = async function(key) {
+        if (confirm("Buang antrean pendaftaran?")) {
+            await db.ref(`verification_requests/${key}`).remove();
+        }
+    };
+
+    window.contactClientViaWhatsApp = function(ticketId, whatsappNum, name, title) {
+        if (!whatsappNum || whatsappNum === "N/A" || whatsappNum.length < 5) {
+            alert("Gagal memproses: Nomor WhatsApp pengirim tidak valid.");
+            return;
+        }
+        let cleanNumber = whatsappNum.replace(/[^0-9]/g, '');
+        if (cleanNumber.startsWith('0')) cleanNumber = '62' + cleanNumber.slice(1);
+
+        const chatTemplateText = 
+            `*PUSAT BANTUAN RAMANDA STORE*\n` +
+            `──────────────────────────\n` +
+            `Halo, Ibu/Bapak *${name}*.\n\n` +
+            `Kami dari tim Admin Super mendeteksi pengaduan laporan bantuan yang Anda kirim dengan rincian berikut:\n\n` +
+            `📌 *KENDALA:* "${title}"\n\n` +
+            `Kami siap membantu memberikan solusi terbaik secara langsung. Mohon informasikan detail kendala atau kronologi yang dialami? Terima kasih.\n` +
+            `──────────────────────────`;
+
+        window.open(`https://wa.me/${cleanNumber}?text=${encodeURIComponent(chatTemplateText)}`, '_blank');
+    };
+
+    window.closeResolvedTicket = async function(ticketId) {
+        if (confirm("Hapus log aduan dari panel admin kontrol?")) {
+            await db.ref(`admin_tickets/${ticketId}`).remove();
+        }
+    };
+
+    // ================= SINKRONISASI PIPELINE LIVE DATA RECEPTOR =================
+
+    function startListeningToAdminDatabase() {
+        // 1. Sinkronisasi Data Klien Aktif
+        db.ref('users').on('value', (snapshot) => {
+            localCacheUserArray = [];
+            let total = 0, premium = 0;
+            const now = new Date();
+
+            if (snapshot.exists()) {
+                snapshot.forEach((child) => {
+                    const user = child.val();
+                    if (user.isVerified === false) return;
+
+                    total++;
+                    const trialEnd = user.trialEnd ? new Date(user.trialEnd) : new Date();
+                    const subEnd = user.subscriptionEnd ? new Date(user.subscriptionEnd) : null;
+                    const finalExpiry = subEnd && subEnd > trialEnd ? subEnd : trialEnd;
+                    const daysRemaining = Math.ceil((finalExpiry - now) / (1000 * 60 * 60 * 24));
+
+                    if (subEnd && subEnd > now) premium++;
+
+                    localCacheUserArray.push({
+                        uid: child.key,
+                        name: user.name || "Klien User",
+                        whatsapp: user.whatsapp || "N/A",
+                        daysLeft: daysRemaining,
+                        isPremium: subEnd && subEnd > now
+                    });
+                });
+            }
+            document.getElementById('stat-total-users').innerText = total;
+            document.getElementById('stat-premium-users').innerText = premium;
+            window.filterDatabaseTable(document.getElementById('admin-search-input').value);
+            triggerChartRefresh();
+        });
+
+        // 2. Sinkronisasi Antrean Pendaftar OTP
+        db.ref('verification_requests').on('value', (snapshot) => {
+            const container = document.getElementById('verification-queue-list');
+            if(!container) return;
+            container.innerHTML = '';
+
+            let count = 0;
+            if (snapshot.exists()) {
+                snapshot.forEach((child) => {
+                    count++;
+                    const key = child.key;
+                    const req = child.val();
+
+                    if (!processedOtpKeys.has(key)) {
+                        processedOtpKeys.add(key);
+                        window.showTopFlashAlertBannerOverlay("Permintaan OTP Masuk! Klien baru meminta kode verifikasi akun.", "bg-amber-500");
+                    }
+
+                    container.innerHTML += `
+                        <div class="bg-amber-500/5 border border-amber-500/20 rounded-2xl p-3.5 text-left space-y-3.5 animate-scale-in">
+                            <div>
+                                <h4 class="font-black text-xs text-slate-800 dark:text-white tracking-tight">${req.name || 'User Baru'}</h4>
+                                <p class="text-[10px] text-slate-400 font-mono mt-0.5">ID Klien: ${key}</p>
+                                <p class="text-[10px] text-slate-500 dark:text-slate-400 font-semibold mt-0.5"><i class="fab fa-whatsapp text-green-500 mr-0.5"></i> ${req.whatsapp || 'N/A'}</p>
+                            </div>
+                            <div class="flex gap-2">
+                                <button onclick="window.generateAndSendLuxuryOtpMessage('${key}', '${req.whatsapp}', '${req.name}')" class="flex-1 bg-amber-500 text-white py-2 rounded-xl font-bold text-[10px] cursor-pointer text-center btn-interactive">Kirim OTP WA</button>
+                                <button onclick="window.rejectClientVerification('${key}')" class="bg-red-500/10 text-red-500 px-3 py-2 rounded-xl font-bold text-[10px] cursor-pointer"><i class="fas fa-trash-alt"></i></button>
+                            </div>
+                        </div>`;
+                });
+            } else {
+                container.innerHTML = `<div class="flex flex-col items-center justify-center space-y-2 opacity-60 h-full"><i class="fas fa-folder-open text-2xl text-gray-300"></i><p class="text-[11px] font-semibold text-slate-400">Tidak ada antrean tertunda.</p></div>`;
+                processedOtpKeys.clear();
+            }
+            document.getElementById('stat-pending-verify').innerText = count;
+            document.getElementById('badge-verify-count').innerText = count;
+            triggerChartRefresh();
+        });
+
+        // 3. Sinkronisasi Antrean Resi Premium
+        db.ref('payment_receipts').on('value', (snapshot) => {
+            const container = document.getElementById('premium-receipts-list');
+            if(!container) return;
+            container.innerHTML = '';
+
+            let count = 0;
+            if (snapshot.exists()) {
+                snapshot.forEach((child) => {
+                    count++;
+                    const key = child.key;
+                    const data = child.val();
+
+                    if (!processedReceiptKeys.has(key)) {
+                        processedReceiptKeys.add(key);
+                        window.showTopFlashAlertBannerOverlay("Konfirmasi Langganan! Klien mengunggah resi bukti transfer baru.", "bg-purple-600");
+                    }
+
+                    container.innerHTML += `
+                        <div class="flex items-center justify-between p-2.5 bg-purple-500/5 border border-purple-500/20 rounded-xl animate-scale-in">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-8 h-8 bg-purple-100 dark:bg-purple-900/40 text-purple-600 rounded-lg flex items-center justify-center text-xs flex-shrink-0 cursor-pointer" onclick="window.launchReceiptLightboxViewer('${data.name || 'Klien'}', ${data.amountPaid || 0}, '${data.receiptImageBase64}')"><i class="fas fa-image"></i></div>
+                                <div>
+                                    <h4 class="font-bold text-[11px] text-slate-800 dark:text-white leading-tight">${data.name || 'Klien'}</h4>
+                                    <p class="text-[10px] text-purple-600 font-black mt-0.5">${data.daysRequested || 30} Hari (Rp ${formatRibuan(data.amountPaid)})</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-1.5">
+                                <button onclick="window.approvePremiumSubscription('${key}', '${data.uid}', ${data.daysRequested || 30})" class="bg-purple-600 text-white px-2.5 py-1.5 rounded-lg font-bold text-[10px] cursor-pointer"><i class="fas fa-check"></i></button>
+                                <button onclick="window.declinePremiumSubscription('${key}')" class="bg-gray-200 text-slate-500 px-2 py-1.5 rounded-lg cursor-pointer"><i class="fas fa-times"></i></button>
+                            </div>
+                        </div>`;
+                });
+            } else {
+                container.innerHTML = `<div class="flex flex-col items-center justify-center space-y-1.5 opacity-60 h-full py-2"><i class="fas fa-images text-xl text-gray-300"></i><p class="text-[10px] font-semibold text-slate-400">Tidak ada resi baru.</p></div>`;
+                processedReceiptKeys.clear();
+            }
+            document.getElementById('stat-pending-receipts').innerText = count;
+            document.getElementById('badge-receipts-count').innerText = count;
+            triggerChartRefresh();
+        });
+
+        // 4. Sinkronisasi Tiket Keluhan CS Klien
+        db.ref('admin_tickets').on('value', (snapshot) => {
+            const container = document.getElementById('admin-tickets-queue-list');
+            if(!container) return;
+            container.innerHTML = '';
+
+            let count = 0;
+            if (snapshot.exists()) {
+                snapshot.forEach((child) => {
+                    count++;
+                    const key = child.key;
+                    const ticket = child.val();
+
+                    if (!processedTicketKeys.has(key)) {
+                        processedTicketKeys.add(key);
+                        window.showTopFlashAlertBannerOverlay(`Pengaduan Masuk! Keluhan baru dari klien: "${ticket.title}"`, "bg-red-600");
+                    }
+
+                    container.innerHTML += `
+                        <div class="p-3 bg-red-500/5 border border-red-500/20 rounded-xl space-y-2 text-[11px] animate-scale-in text-left">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h4 class="font-black text-slate-800 dark:text-white leading-tight">${ticket.senderName || 'Klien'}</h4>
+                                    <p class="text-[9px] text-slate-400 font-mono">ID: ${ticket.uid || 'N/A'}</p>
+                                </div>
+                                <span class="bg-red-500/10 text-red-500 px-2 py-0.5 rounded text-[8px] font-bold uppercase">${ticket.status || 'OPEN'}</span>
+                            </div>
+                            <div class="p-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/40 rounded-lg text-slate-500 dark:text-slate-400">
+                                <p class="font-bold text-slate-800 dark:text-white text-[10px] mb-0.5"><i class="fas fa-triangle-exclamation text-red-500 mr-0.5"></i> ${ticket.title}</p>
+                                <p class="leading-relaxed font-medium">${ticket.description || ''}</p>
+                            </div>
+                            <div class="flex gap-1.5">
+                                <button onclick="window.contactClientViaWhatsApp('${key}', '${ticket.whatsapp}', '${ticket.senderName || 'Klien'}', '${ticket.title}')" class="flex-1 bg-red-600 text-white py-1.5 rounded-lg font-bold text-[10px] text-center cursor-pointer btn-interactive"><i class="fab fa-whatsapp mr-1"></i> Hubungi via WA</button>
+                                <button onclick="window.closeResolvedTicket('${key}')" class="bg-gray-200 text-slate-500 px-2.5 py-1.5 rounded-lg font-bold cursor-pointer"><i class="fas fa-check-double"></i></button>
+                            </div>
+                        </div>`;
+                });
+            } else {
+                container.innerHTML = `<div class="flex flex-col items-center justify-center space-y-1.5 opacity-60 h-full py-2"><i class="fas fa-comment-slash text-xl text-gray-300"></i><p class="text-[10px] font-semibold text-slate-400">Tidak ada laporan masuk.</p></div>`;
+                processedTicketKeys.clear();
+            }
+            document.getElementById('stat-total-tickets').innerText = count;
+            document.getElementById('badge-tickets-count').innerText = count;
+            triggerChartRefresh();
+        });
+    }
+
+    function triggerChartRefresh() {
+        const u = parseInt(document.getElementById('stat-total-users').innerText) || 0;
+        const p = parseInt(document.getElementById('stat-premium-users').innerText) || 0;
+        const o = parseInt(document.getElementById('stat-pending-verify').innerText) || 0;
+        const r = parseInt(document.getElementById('stat-pending-receipts').innerText) || 0;
+        const t = parseInt(document.getElementById('stat-total-tickets').innerText) || 0;
+        updateAdminGlobalVisualChart(u, p, o, r, t);
+    }
+
+    // ================= SYSTEM INTERVAL REMINDER LOOP ENGINE 5 MENIT =================
+
+    function startNotificationReminderLoopEngine() {
+        if (notificationReminderInterval) clearInterval(notificationReminderInterval);
+        
+        notificationReminderInterval = setInterval(async () => {
+            try {
+                const otpSnap = await db.ref('verification_requests').once('value');
+                if (otpSnap.exists()) {
+                    window.showTopFlashAlertBannerOverlay("[PENGINGAT] Antrean OTP masih tertahan di server!", "bg-amber-500");
+                }
+                const recSnap = await db.ref('payment_receipts').once('value');
+                if (recSnap.exists()) {
+                    window.showTopFlashAlertBannerOverlay("[PENGINGAT] Berkas resi transfer premium belum diaudit!", "bg-purple-600");
+                }
+                const tktSnap = await db.ref('admin_tickets').once('value');
+                if (tktSnap.exists()) {
+                    window.showTopFlashAlertBannerOverlay("[PENGINGAT] Ada tiket aduan masalah CS belum selesai!", "bg-red-600");
+                }
+            } catch (err) {}
+        }, 5 * 60 * 1000); 
+    }
+
+    // ================= RUNTIME APP STARTUP =================
+
+    function runAdminEngine() {
+        const cachedTheme = localStorage.getItem('nexa_admin_theme');
+        if (cachedTheme === 'dark' || (!cachedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+            const icon = document.getElementById('admin-theme-icon');
+            if(icon) icon.className = "fas fa-moon";
+        }
+
+        startListeningToAdminDatabase();
+        startNotificationReminderLoopEngine();
+
+        // Jembatan bypass AudioContext untuk semua peramban
+        window.addEventListener('click', () => { window.playEmergencyAlarmBeepSound(); }, { once: true });
+    }
+
+    window.addEventListener('DOMContentLoaded', runAdminEngine);
+</script>
+</body>
+</html>
